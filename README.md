@@ -4,7 +4,7 @@ Welcome to my Jenkins CI/CD Projects repository! 🚀
 
 ## Project Overview
 
-In this repository, I am embarking on a series of Jenkins CI/CD projects aimed at strenthning my Jenkins and CICD skills and highlight my skills. Jenkins, an open-source automation server, serves as the backbone of our CI/CD pipelines, enabling us to automate builds, tests, and deployments with ease.
+In this repository, I am embarking on a series of Jenkins CI/CD projects aimed at strengthening my Jenkins and CICD skills and highlight my skills. Jenkins, an open-source automation server, serves as the backbone of our CI/CD pipelines, enabling us to automate builds, tests, and deployments with ease.
 
 ## Significance
 
