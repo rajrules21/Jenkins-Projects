@@ -1,0 +1,85 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'EC2_HOST', defaultValue: '', description: 'Target EC2 public IP or hostname (required for Deploy stage)')
+        string(name: 'IMAGE_NAME', defaultValue: 'flask-todo-app', description: 'Docker image name')
+        string(name: 'DOCKER_HUB_CREDENTIALS_ID', defaultValue: 'docker-hub-credentials-id', description: 'Jenkins Docker Hub credentials ID')
+        string(name: 'EC2_SSH_CREDENTIALS_ID', defaultValue: 'my-app-server-ssh-id', description: 'Jenkins SSH private key credentials ID')
+    }
+
+    environment {
+        DOCKER_HUB_CREDENTIALS = credentials("${params.DOCKER_HUB_CREDENTIALS_ID}")
+        AWS_DEFAULT_REGION     = 'ap-south-1'
+        IMAGE_TAG              = "${env.BUILD_NUMBER ?: 'latest'}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout([$class: 'GitSCM', branches: [[name: '*/main']], userRemoteConfigs: [[url: 'https://github.com/rajrules21/Jenkins-Projects']]])
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''
+                    python3 -m pip install --no-cache-dir -r Project-1/requirements.txt
+                    python3 -m unittest tests/test_jenkins_projects.py -v
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    docker.build("${params.IMAGE_NAME}:${IMAGE_TAG}", './Project-1')
+                }
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                sh '''
+                    echo "$DOCKER_HUB_CREDENTIALS_PSW" | docker login -u "$DOCKER_HUB_CREDENTIALS_USR" --password-stdin
+                    docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${DOCKER_HUB_CREDENTIALS_USR}/${IMAGE_NAME}:${IMAGE_TAG}"
+                    docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${DOCKER_HUB_CREDENTIALS_USR}/${IMAGE_NAME}:latest"
+                    docker push "${DOCKER_HUB_CREDENTIALS_USR}/${IMAGE_NAME}:${IMAGE_TAG}"
+                    docker push "${DOCKER_HUB_CREDENTIALS_USR}/${IMAGE_NAME}:latest"
+                '''
+            }
+        }
+
+        stage('Deploy to AWS EC2') {
+            when {
+                expression { return params.EC2_HOST?.trim() }
+            }
+            steps {
+                script {
+                    withCredentials([sshUserPrivateKey(credentialsId: params.EC2_SSH_CREDENTIALS_ID, keyFileVariable: 'awsPrivateKey', usernameVariable: 'awsUsername')]) {
+                        sh """
+                            ssh -o StrictHostKeyChecking=no -i "\${awsPrivateKey}" "\${awsUsername}@${params.EC2_HOST}" '
+                                docker pull "\${DOCKER_HUB_CREDENTIALS_USR}/${params.IMAGE_NAME}:${IMAGE_TAG}" &&
+                                (docker stop "${params.IMAGE_NAME}" || true) &&
+                                (docker rm "${params.IMAGE_NAME}" || true) &&
+                                docker run -d --name "${params.IMAGE_NAME}" --restart unless-stopped -p 80:5000 "\${DOCKER_HUB_CREDENTIALS_USR}/${params.IMAGE_NAME}:${IMAGE_TAG}"
+                            '
+                        """
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build and deployment pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed!'
+        }
+        always {
+            sh 'docker logout || true'
+        }
+    }
+}

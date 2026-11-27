@@ -1,0 +1,15 @@
+# Python & Virtualenvs
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Local SQLite databases & secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+*.pem
+*.key

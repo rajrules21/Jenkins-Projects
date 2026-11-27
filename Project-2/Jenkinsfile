@@ -1,0 +1,128 @@
+pipeline {
+    agent {
+        label 'jenkins-agent'
+    }
+
+    parameters {
+        booleanParam(name: 'CLEANUP_ECR', defaultValue: false, description: 'Optional: force-delete existing ECR repository before recreating it')
+        string(name: 'AWS_DEFAULT_REGION', defaultValue: 'ap-south-1', description: 'AWS target region')
+        string(name: 'ECR_REPO', defaultValue: 'flask-login-app', description: 'Amazon ECR repository name')
+        string(name: 'ECS_SUBNETS', defaultValue: '', description: 'Comma-separated VPC subnet IDs for Fargate service (e.g. subnet-abc,subnet-def)')
+        string(name: 'ECS_SECURITY_GROUPS', defaultValue: '', description: 'Comma-separated security group IDs for Fargate service (e.g. sg-abc)')
+        string(name: 'ECS_EXECUTION_ROLE_NAME', defaultValue: 'ecsTaskExecutionRole', description: 'IAM role name for ECS Task Execution')
+        string(name: 'TRIVY_SEVERITY', defaultValue: 'CRITICAL,HIGH', description: 'Vulnerability severities that fail the DevSecOps gate')
+    }
+
+    environment {
+        AWS_DEFAULT_REGION      = "${params.AWS_DEFAULT_REGION}"
+        AWS_ACCOUNT_ID          = credentials('aws_account_id')
+        AWS_CREDENTIALS_ID      = 'aws-credentials-id'
+        ECS_CLUSTER             = 'flask-login-app-cluster'
+        ECS_SERVICE             = 'flask-login-ecs-service'
+        TASK_DEFINITION_FAMILY  = 'flask-login-app-family'
+        IMAGE_NAME              = 'flask-login-app'
+        CPU                     = '256'
+        MEMORY                  = '512'
+        DESIRED_COUNT           = '1'
+        IMAGE_TAG               = "${env.BUILD_NUMBER ?: 'latest'}"
+        ECS_SUBNETS             = "${params.ECS_SUBNETS}"
+        ECS_SECURITY_GROUPS     = "${params.ECS_SECURITY_GROUPS}"
+        ECS_EXECUTION_ROLE_NAME = "${params.ECS_EXECUTION_ROLE_NAME}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout([$class: 'GitSCM', branches: [[name: '*/main']], userRemoteConfigs: [[url: 'https://github.com/rajrules21/Jenkins-Projects']]])
+            }
+        }
+
+        stage('Install Dependencies & Run Unit Tests') {
+            steps {
+                sh '''
+                    python3 -m pip install --no-cache-dir -r Project-2/requirements.txt
+                    python3 -m unittest discover -s tests -v
+                '''
+            }
+        }
+
+        stage('Cleanup ECR Repository (Optional)') {
+            when {
+                expression { return params.CLEANUP_ECR }
+            }
+            steps {
+                withAWS(region: params.AWS_DEFAULT_REGION) {
+                    sh "python3 Project-2/fetch_and_delete_ecr.py '${params.ECR_REPO}' '${params.AWS_DEFAULT_REGION}'"
+                }
+            }
+        }
+
+        stage('Ensure ECR Repository') {
+            steps {
+                withAWS(region: params.AWS_DEFAULT_REGION) {
+                    sh "python3 Project-2/create_ecr.py '${params.ECR_REPO}' '${params.AWS_DEFAULT_REGION}'"
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    def fullUri = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${params.ECR_REPO}"
+                    docker.build("${IMAGE_NAME}:${IMAGE_TAG}", '-f Project-2/Dockerfile Project-2/')
+                    sh "docker tag '${IMAGE_NAME}:${IMAGE_TAG}' '${fullUri}:${IMAGE_TAG}'"
+                    sh "docker tag '${IMAGE_NAME}:${IMAGE_TAG}' '${fullUri}:latest'"
+                }
+            }
+        }
+
+        stage('Scan Docker Image with Trivy (DevSecOps Gate)') {
+            steps {
+                sh """
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.50.0 \
+                        image --exit-code 1 --severity '${params.TRIVY_SEVERITY}' --ignore-unfixed "${IMAGE_NAME}:${IMAGE_TAG}"
+                """
+            }
+        }
+
+        stage('Push Docker Image to ECR') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: AWS_CREDENTIALS_ID, usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    sh """
+                        aws ecr get-login-password --region '${AWS_DEFAULT_REGION}' | \
+                            docker login --username AWS --password-stdin "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
+                        docker push "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${params.ECR_REPO}:${IMAGE_TAG}"
+                        docker push "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${params.ECR_REPO}:latest"
+                    """
+                }
+            }
+        }
+
+        stage('Deploy to AWS ECS Fargate') {
+            when {
+                expression { return params.ECS_SUBNETS?.trim() && params.ECS_SECURITY_GROUPS?.trim() }
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: AWS_CREDENTIALS_ID, usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    sh """
+                        python3 Project-2/create_ecs_cluster.py \
+                            '${AWS_DEFAULT_REGION}' \
+                            '${ECS_CLUSTER}' \
+                            '${TASK_DEFINITION_FAMILY}' \
+                            "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${params.ECR_REPO}:${IMAGE_TAG}" \
+                            '${CPU}' \
+                            '${MEMORY}' \
+                            '${ECS_SERVICE}' \
+                            '${DESIRED_COUNT}'
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com" || true'
+        }
+    }
+}

@@ -1,0 +1,14 @@
+**Note - Jenkins and GitHub Integration**
+
+- Create a PAT (Personal Access Token) in GitHub and add it to Jenkins credentials.
+- Optionally configure a GitHub webhook (`<jenkins-url>/github-webhook/`) to auto-trigger builds on push.
+
+**Note - Jenkins and AWS Integration**
+
+- Configure AWS credentials (`aws-credentials-id`), `aws_account_id`, Docker Hub credentials (`docker-hub-credentials-id`), and SSH credentials (`my-app-server-ssh-id`) in Jenkins.
+- Supply `EC2_HOST` (Project-1) and `ECS_SUBNETS` / `ECS_SECURITY_GROUPS` / `ECS_EXECUTION_ROLE_NAME` (Project-2) via Jenkins build parameters instead of hardcoding values in code.
+
+**Note - DevSecOps Container Image Scanning**
+
+- Trivy scans built images with `--exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed` so vulnerable builds fail before ECR push.
+- `Project-2/create_ecs_cluster.py` dynamically resolves `AWS_ACCOUNT_ID` via env var or AWS STS instead of placeholders.
