@@ -79,7 +79,7 @@ pipeline {
         stage('Scan Docker Image with Trivy (DevSecOps Gate)') {
             steps {
                 sh """
-                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.50.0 \
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.2 \
                         image --exit-code 1 --severity '${params.TRIVY_SEVERITY}' --ignore-unfixed "${IMAGE_NAME}:${IMAGE_TAG}"
                 """
             }

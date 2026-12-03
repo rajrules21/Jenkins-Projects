@@ -6,6 +6,7 @@ pipeline {
         string(name: 'IMAGE_NAME', defaultValue: 'flask-todo-app', description: 'Docker image name')
         string(name: 'DOCKER_HUB_CREDENTIALS_ID', defaultValue: 'docker-hub-credentials-id', description: 'Jenkins Docker Hub credentials ID')
         string(name: 'EC2_SSH_CREDENTIALS_ID', defaultValue: 'my-app-server-ssh-id', description: 'Jenkins SSH private key credentials ID')
+        string(name: 'TRIVY_SEVERITY', defaultValue: 'CRITICAL,HIGH', description: 'Vulnerability severities that fail the DevSecOps gate')
     }
 
     environment {
@@ -38,6 +39,15 @@ pipeline {
             }
         }
 
+        stage('Scan Docker Image with Trivy (DevSecOps Gate)') {
+            steps {
+                sh """
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.2 \
+                        image --exit-code 1 --severity '${params.TRIVY_SEVERITY}' --ignore-unfixed "${params.IMAGE_NAME}:${IMAGE_TAG}"
+                """
+            }
+        }
+
         stage('Push Docker Image') {
             steps {
                 sh '''
@@ -58,12 +68,13 @@ pipeline {
                 script {
                     withCredentials([sshUserPrivateKey(credentialsId: params.EC2_SSH_CREDENTIALS_ID, keyFileVariable: 'awsPrivateKey', usernameVariable: 'awsUsername')]) {
                         sh """
-                            ssh -o StrictHostKeyChecking=no -i "\${awsPrivateKey}" "\${awsUsername}@${params.EC2_HOST}" '
-                                docker pull "\${DOCKER_HUB_CREDENTIALS_USR}/${params.IMAGE_NAME}:${IMAGE_TAG}" &&
-                                (docker stop "${params.IMAGE_NAME}" || true) &&
-                                (docker rm "${params.IMAGE_NAME}" || true) &&
-                                docker run -d --name "${params.IMAGE_NAME}" --restart unless-stopped -p 80:5000 "\${DOCKER_HUB_CREDENTIALS_USR}/${params.IMAGE_NAME}:${IMAGE_TAG}"
-                            '
+                            TARGET_IMAGE="\${DOCKER_HUB_CREDENTIALS_USR}/${params.IMAGE_NAME}:${IMAGE_TAG}"
+                            ssh -o StrictHostKeyChecking=no -i "\${awsPrivateKey}" "\${awsUsername}@${params.EC2_HOST}" "
+                                docker pull '\${TARGET_IMAGE}' &&
+                                (docker stop '${params.IMAGE_NAME}' || true) &&
+                                (docker rm '${params.IMAGE_NAME}' || true) &&
+                                docker run -d --name '${params.IMAGE_NAME}' --restart unless-stopped -p 80:5000 '\${TARGET_IMAGE}'
+                            "
                         """
                     }
                 }

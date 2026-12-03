@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 840" width="1400" height="840" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1F2937"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="840" fill="#FFFFFF"/>
+
+  <!-- EXTERNAL ACTORS -->
+  <g transform="translate(82, 22)">
+    <circle cx="24" cy="14" r="8" fill="none" stroke="#1F2937" stroke-width="2"/>
+    <path d="M10 38 c0-9 28-9 28 0" fill="none" stroke="#1F2937" stroke-width="2"/>
+    <circle cx="44" cy="17" r="6" fill="none" stroke="#1F2937" stroke-width="1.8"/>
+    <path d="M36 38 c3-7 18-6 20 0" fill="none" stroke="#1F2937" stroke-width="1.8"/>
+    <text x="-4" y="25" text-anchor="end" font-size="13" fill="#111827">Teams</text>
+  </g>
+
+  <g transform="translate(86, 110)">
+    <circle cx="28" cy="24" r="21" fill="#1F2937"/>
+    <path d="M28 10 c-8 0-14 6-14 14 0 6 4 11 10 13 1 0 1-1 1-1v-3c-4 1-5-2-5-2-1-2-2-2-2-2-1-1 0-1 0-1 2 0 3 2 3 2 1 3 4 2 5 1 0-1 1-2 1-2-3 0-6-2-6-7 0-2 1-3 2-4 0 0-1-2 0-4 0 0 2 0 4 2 1 0 3-1 5-1s4 0 5 1c2-2 4-2 4-2 1 2 0 4 0 4 1 1 2 2 2 4 0 5-3 7-6 7 1 1 1 2 1 4v5s0 1 1 1c6-2 10-7 10-13 0-8-6-14-14-14z" fill="#FFFFFF"/>
+    <text x="-4" y="29" text-anchor="end" font-size="13" fill="#111827">GitHub</text>
+  </g>
+
+  <g transform="translate(745, 22)">
+    <rect x="0" y="0" width="140" height="72" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.4"/>
+    <rect x="20" y="14" width="46" height="32" rx="2" fill="none" stroke="#1F2937" stroke-width="1.8"/>
+    <line x1="14" y1="50" x2="72" y2="50" stroke="#1F2937" stroke-width="2"/>
+    <rect x="86" y="16" width="24" height="38" rx="3" fill="none" stroke="#1F2937" stroke-width="1.8"/>
+    <circle cx="98" cy="48" r="1.5" fill="#1F2937"/>
+    <text x="70" y="88" text-anchor="middle" font-size="12" fill="#374151">Users (HTTP :5000)</text>
+  </g>
+
+  <g transform="translate(1155, 24)">
+    <rect x="0" y="6" width="64" height="48" rx="4" fill="#FFFFFF" stroke="#EA4335" stroke-width="2"/>
+    <path d="M2 10 L32 34 L62 10" fill="none" stroke="#EA4335" stroke-width="3"/>
+    <text x="74" y="34" font-size="12" fill="#374151">Job Status</text>
+  </g>
+
+  <!-- MAIN AWS CLOUD BOUNDARY -->
+  <rect x="45" y="195" width="1310" height="615" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.6"/>
+  <rect x="45" y="195" width="165" height="34" fill="#232F3E"/>
+  <text x="127" y="217" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">AWS Cloud</text>
+
+  <!-- LEFT DASHED BOX: Jenkins Agent + Boto3 + Trivy -->
+  <rect x="68" y="255" width="380" height="535" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="258" y="275" text-anchor="middle" font-size="12" fill="#4B5563">Jenkins Agent EC2 &amp; DevSecOps</text>
+
+  <!-- Jenkins Controller -->
+  <g transform="translate(170, 290)">
+    <rect x="0" y="0" width="58" height="58" rx="4" fill="#D33833"/>
+    <circle cx="29" cy="24" r="10" fill="#FFFFFF"/>
+    <path d="M16 46 c0-8 26-8 26 0" fill="#FFFFFF"/>
+    <text x="29" y="74" text-anchor="middle" font-size="12" fill="#111827">Jenkins Agent</text>
+    <text x="29" y="88" text-anchor="middle" font-size="10.5" fill="#4B5563">unittest + Boto3</text>
+  </g>
+
+  <!-- Boto3 ECR Setup -->
+  <g transform="translate(88, 415)">
+    <rect x="0" y="0" width="58" height="58" rx="4" fill="#16A34A"/>
+    <text x="29" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">boto3</text>
+    <text x="29" y="74" text-anchor="middle" font-size="12" fill="#111827">create_ecr.py</text>
+    <text x="29" y="88" text-anchor="middle" font-size="10.5" fill="#4B5563">Scan on push</text>
+  </g>
+
+  <!-- Docker Build -->
+  <g transform="translate(260, 415)">
+    <rect x="0" y="0" width="58" height="58" rx="4" fill="#0284C7"/>
+    <rect x="14" y="22" width="12" height="12" fill="#FFFFFF"/>
+    <rect x="28" y="22" width="12" height="12" fill="#FFFFFF"/>
+    <rect x="21" y="10" width="12" height="10" fill="#FFFFFF"/>
+    <text x="29" y="74" text-anchor="middle" font-size="12" fill="#111827">Docker Build</text>
+    <text x="29" y="88" text-anchor="middle" font-size="10.5" fill="#4B5563">Flask + SQLite</text>
+  </g>
+
+  <!-- Trivy Gate -->
+  <g transform="translate(260, 545)">
+    <rect x="0" y="0" width="58" height="58" rx="4" fill="#0EA5E9"/>
+    <path d="M29 12 L44 19 v13 c0 10-7 16-15 19 -8-3-15-9-15-19 v-13 z" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <polyline points="22,30 27,35 37,24" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+    <text x="29" y="74" text-anchor="middle" font-size="12" fill="#111827">Trivy Gate</text>
+    <text x="29" y="88" text-anchor="middle" font-size="10.5" fill="#4B5563">CRITICAL,HIGH</text>
+  </g>
+
+  <!-- Amazon ECR -->
+  <g transform="translate(160, 680)">
+    <rect x="0" y="0" width="96" height="56" rx="4" fill="#EA580C"/>
+    <rect x="14" y="13" width="26" height="30" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="52" y="13" width="30" height="30" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="48" y="73" text-anchor="middle" font-size="12" fill="#111827">Amazon ECR</text>
+    <text x="48" y="87" text-anchor="middle" font-size="10.5" fill="#4B5563">flask-login-app</text>
+  </g>
+
+  <!-- TOP-CENTER: ECS Cluster & Task Definition -->
+  <g transform="translate(500, 230)">
+    <rect x="0" y="0" width="52" height="52" rx="4" fill="#F97316"/>
+    <polygon points="26,10 42,19 42,35 26,44 10,35 10,19" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="62" y="23" font-size="13.5" font-weight="700" fill="#111827">ECS Cluster</text>
+    <text x="62" y="40" font-size="11" fill="#4B5563">create_ecs_cluster.py</text>
+  </g>
+
+  <g transform="translate(720, 230)">
+    <rect x="0" y="0" width="52" height="52" rx="4" fill="#EA580C"/>
+    <rect x="14" y="14" width="24" height="24" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="62" y="23" font-size="13" font-weight="700" fill="#111827">ECS Service</text>
+    <text x="62" y="40" font-size="11" fill="#4B5563">Fargate (awsvpc)</text>
+  </g>
+
+  <!-- TOP-RIGHT: IAM, Actions CI, CloudWatch (3 Pink Tiles) -->
+  <rect x="945" y="218" width="388" height="125" fill="none" stroke="#9CA3AF" stroke-width="1.2"/>
+  <g transform="translate(960, 230)">
+    <rect x="0" y="0" width="110" height="86" fill="#E11D48"/>
+    <circle cx="55" cy="34" r="14" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="37" y="48" width="36" height="22" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="55" y="104" text-anchor="middle" font-size="12" fill="#111827">IAM Task Role</text>
+  </g>
+  <g transform="translate(1084, 230)">
+    <rect x="0" y="0" width="110" height="86" fill="#EC4899"/>
+    <path d="M35 24 h40 v38 h-40 z" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <polyline points="42,50 52,38 60,46 70,32" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+    <text x="55" y="104" text-anchor="middle" font-size="12" fill="#111827">GitHub Actions</text>
+  </g>
+  <g transform="translate(1208, 230)">
+    <rect x="0" y="0" width="110" height="86" fill="#DB2777"/>
+    <circle cx="48" cy="36" r="14" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M36 66 v-12 M48 66 v-18 M60 66 v-10 M72 66 v-22" stroke="#FFFFFF" stroke-width="2.5"/>
+    <text x="55" y="104" text-anchor="middle" font-size="12" fill="#111827">CloudWatch</text>
+  </g>
+
+  <!-- PURPLE VPC BOUNDARY -->
+  <rect x="475" y="365" width="855" height="425" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+  <g transform="translate(475, 365)">
+    <rect x="0" y="0" width="36" height="36" fill="#7C3AED"/>
+    <text x="18" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">VPC</text>
+    <text x="45" y="24" font-size="13.5" font-weight="700" fill="#5B21B6">AWS VPC (ap-south-1)</text>
+  </g>
+
+  <!-- IGW -->
+  <g transform="translate(792, 395)">
+    <circle cx="24" cy="24" r="21" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+    <text x="24" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">IGW</text>
+    <text x="54" y="24" font-size="12.5" font-weight="700" fill="#111827">Internet Gateway</text>
+    <text x="54" y="40" font-size="11" fill="#4B5563">Public IP Enabled</text>
+  </g>
+
+  <!-- Two Availability Zone Subnets -->
+  <text x="900" y="485" text-anchor="middle" font-size="13" font-weight="600" fill="#374151">Availability Zones (ECS_SUBNETS &amp; ECS_SECURITY_GROUPS)</text>
+
+  <g transform="translate(510, 500)">
+    <rect x="0" y="0" width="375" height="265" fill="none" stroke="#16A34A" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="0" y="0" width="30" height="30" fill="#16A34A"/>
+    <rect x="8" y="13" width="14" height="10" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+    <path d="M11 13 v-3 a4 4 0 0 1 8 0 v3" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="38" y="21" font-size="12" font-weight="600" fill="#166534">Subnet 1 (Fargate Task)</text>
+
+    <g transform="translate(155, 62)">
+      <rect x="0" y="0" width="64" height="64" rx="5" fill="#F97316"/>
+      <rect x="16" y="16" width="32" height="32" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+      <text x="32" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">ECS Fargate Task</text>
+    </g>
+    <g transform="translate(155, 165)">
+      <rect x="0" y="0" width="64" height="52" rx="4" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
+      <line x1="12" y1="12" x2="12" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="22" y1="12" x2="22" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="32" y1="12" x2="32" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="42" y1="12" x2="42" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="52" y1="12" x2="52" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <text x="32" y="70" text-anchor="middle" font-size="11.5" fill="#374151">Flask Auth :5000 (/health)</text>
+    </g>
+  </g>
+
+  <g transform="translate(915, 500)">
+    <rect x="0" y="0" width="375" height="265" fill="none" stroke="#16A34A" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="0" y="0" width="30" height="30" fill="#16A34A"/>
+    <rect x="8" y="13" width="14" height="10" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+    <path d="M11 13 v-3 a4 4 0 0 1 8 0 v3" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="38" y="21" font-size="12" font-weight="600" fill="#166534">Subnet 2 (Standby / HA)</text>
+
+    <g transform="translate(155, 62)">
+      <rect x="0" y="0" width="64" height="64" rx="5" fill="#F97316"/>
+      <rect x="16" y="16" width="32" height="32" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+      <text x="32" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">Fargate Scale Target</text>
+    </g>
+    <g transform="translate(155, 165)">
+      <rect x="0" y="0" width="64" height="52" rx="4" fill="#FFFFFF" stroke="#EA580C" stroke-width="2"/>
+      <line x1="12" y1="12" x2="12" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="22" y1="12" x2="22" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="32" y1="12" x2="32" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="42" y1="12" x2="42" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <line x1="52" y1="12" x2="52" y2="40" stroke="#EA580C" stroke-width="2"/>
+      <text x="32" y="70" text-anchor="middle" font-size="11.5" fill="#374151">256 CPU / 512 MiB</text>
+    </g>
+  </g>
+
+  <!-- ORTHOGONAL ARROWS -->
+  <path d="M 106 66 L 106 106" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 114 158 L 114 319 L 166 319" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 199 385 L 199 396 L 117 396 L 117 411" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 199 396 L 289 396 L 289 411" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 289 505 L 289 541" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 289 636 L 289 656 L 208 656 L 208 676" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 117 505 L 117 708 L 156 708" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Jenkins -> ECS Service -->
+  <path d="M 228 319 L 420 319 L 420 256 L 496 256" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 670 256 L 716 256" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ECR -> Fargate Task -->
+  <path d="M 256 708 L 436 708 L 436 594 L 661 594" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Users -> IGW -> Tasks -->
+  <path d="M 815 96 L 815 391" fill="none" stroke="#1F2937" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M 816 443 L 816 462 L 697 462 L 697 558" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 816 462 L 1102 462 L 1102 558" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Monitoring -> Status -> Teams -->
+  <path d="M 1187 218 L 1187 82" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 1187 28 L 1187 12 L 106 12 L 106 20" fill="none" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg>

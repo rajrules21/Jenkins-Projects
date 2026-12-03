@@ -1,4 +1,4 @@
-name: Python CI & Container Lint
+name: Python CI & Container Security Check
 
 on:
   push:
@@ -12,18 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: |
+            Project-1/requirements.txt
+            Project-2/requirements.txt
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r Project-2/requirements.txt
+          pip install -r Project-1/requirements.txt -r Project-2/requirements.txt
 
       - name: Python Syntax Check
         run: python -m compileall -q Project-1 Project-2 tests

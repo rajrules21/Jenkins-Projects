@@ -2,6 +2,12 @@
 __pycache__/
 *.py[cod]
 *.pyo
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
 .venv/
 venv/
 env/
@@ -11,5 +17,15 @@ env/
 *.sqlite
 *.sqlite3
 .env
+.env.*
+!.env.example
 *.pem
 *.key
+*credentials*.json
+
+# Security scan reports, logs & OS artifacts
+trivy-report*
+sbom*.json
+*.log
+.DS_Store
+Thumbs.db

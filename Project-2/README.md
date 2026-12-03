@@ -1,47 +1,104 @@
+# Jenkins Project 2: Deploy a Python Flask Auth App to AWS ECS Fargate
 
-# Jenkins-Project-2: Deploy a Login/Registration Website App Using CI/CD Pipeline in Jenkins to AWS ECS
+An end-to-end Jenkins DevSecOps CI/CD pipeline that tests a **Python Flask** Login/Registration application, idempotently provisions **Amazon ECR** and **AWS ECS Fargate** infrastructure with **Boto3**, gates container images with **Trivy (`0.76.2`)**, and rolls out updated task definitions automatically.
 
-## Project Introduction:
-Welcome to our Login/Registration Website Application project! In this project, our goal is to develop a web application using Flask, a Python web framework, that allows users to register, log in, and manage their accounts. The main objective is to gain hands-on experience in building a web application, setting up a CI/CD pipeline using Jenkins, and deploying the application to AWS ECS (Elastic Container Service) for scalable and reliable execution.
+---
 
-## Objectives:
-- **Develop a Login/Registration Website Application:** Create a Flask application that enables users to register, log in, and manage their accounts securely.
-  
-- **CI/CD Pipeline Setup:** Implement a Continuous Integration/Continuous Deployment (CI/CD) pipeline using Jenkins to automate the build, test, and deployment processes of the application.
-  
-- **Deployment to AWS ECS:** Deploy the Flask application to AWS ECS using Docker containers for containerized deployment and scalability.
+## Architecture Overview
 
-## Tools and Technologies:
-- **Flask:** Python web framework for building the application.
-  
-- **HTML/CSS:** Frontend markup and styling.
-  
-- **Jenkins:** CI/CD automation server for orchestrating the pipeline.
-  
-- **Docker:** Containerization technology for packaging the application.
-  
-- **AWS ECS:** Container orchestration service for deploying and managing Docker containers.
-  
-- **ECR (Elastic Container Registry):** Container registry service used to store Docker images.
-  
-- **Trivy:** Vulnerability scanner for container images, ensuring security compliance.
+### Topology View
+![Project 2 Jenkins ECS Fargate Topology](./docs/architecture-drawio-style.png)
 
-## Creating the Jenkins CI/CD Pipeline:
-1. **GitHub Repository Setup:** Create a GitHub repository to host the project code, including the Flask application, Dockerfile, Jenkinsfile, and HTML templates.
+### Workflow Summary Diagram
+![Project 2 Jenkins ECS Fargate Workflow](./Jenkins-CICD-Project-2.jpg)
 
-2. **Jenkins Installation:** Install Jenkins on a server (could be an EC2 instance) and configure necessary plugins like Git, Docker, and AWS Pipeline.
+---
 
-3. **Jenkins Configuration:** Configure Jenkins credentials for accessing the GitHub repository, ECR, Docker Hub (or another container registry), and AWS services.
+## Directory Structure
 
-4. **Writing Jenkinsfile:** Define the CI/CD pipeline stages and steps in the Jenkinsfile. This includes checking out the code from GitHub, building the Docker image, pushing it to the container registry (ECR), scanning the image for security vulnerabilities using Trivy, and deploying to AWS ECS for Fargate execution.
+```text
+Project-2/
+├── docs/
+│   ├── architecture-drawio-style.png      # Topology diagram (Jenkins Agent, Trivy, ECR, VPC, ECS Fargate)
+│   └── architecture-drawio-style.svg      # Editable vector source for topology diagram
+├── static/
+│   └── style.css                          # Frontend stylesheet for login and registration forms
+├── templates/
+│   ├── index.html                         # Post-login dashboard template
+│   ├── login.html                         # User login form template
+│   └── register.html                      # User registration form template
+├── Dockerfile                             # Non-root python:3.12-slim image with /health HEALTHCHECK
+├── Jenkins-CICD-Project-2.jpg             # Original overview flow diagram
+├── Jenkinsfile                            # Checkout -> unittest -> ECR -> Build -> Trivy 0.76.2 -> Push -> ECS Fargate
+├── README.md                              # Project documentation, diagrams, and directory layout
+├── app.py                                 # Flask auth app (werkzeug password hashing, regex validation, SQLite)
+├── create_ecr.py                          # Idempotent Boto3 ECR repository provisioning (scanOnPush=True)
+├── create_ecs_cluster.py                  # Boto3 ECS Fargate cluster, task definition & service updater
+├── fetch_and_delete_ecr.py                # Optional Boto3 ECR repository cleanup script
+└── requirements.txt                       # Flask >=3.1.3, gunicorn >=25.0.0, boto3 >=1.35.0
+```
 
-5. **Pipeline Execution:** Create a new pipeline job in Jenkins and link it to the GitHub repository. Jenkins will automatically trigger the pipeline whenever changes are pushed to the repository.
+---
 
-## Deployment to AWS ECS:
-1. **ECS Cluster Setup:** Configure an ECS cluster in AWS for deploying and managing Docker containers.
+## Tech Stack
 
-2. **Task Definition Definition:** Define a task definition for Fargate execution, specifying container image, CPU, memory, networking configuration, and other parameters.
+| Layer | Technologies |
+| :--- | :--- |
+| **Application** | Python 3.12, Flask (`>=3.1.3`), Gunicorn (`>=25.0.0`), Werkzeug password hashing, SQLite |
+| **AWS Automation** | Boto3 (`>=1.35.0`), AWS CLI |
+| **Container & Security** | Docker (`python:3.12-slim`, non-root `appuser`, `/health` `HEALTHCHECK`), Trivy (`aquasec/trivy:0.76.2`) |
+| **Registry & Orchestration** | Amazon ECR (`scanOnPush`), AWS ECS Fargate (`awsvpc`, `256` CPU / `512` MiB) |
 
-3. **Deploying the Application:** Use the ECS service to deploy the Docker containers onto the ECS cluster, ensuring scalability and high availability.
+---
 
-By following these steps, we'll be able to create a robust CI/CD pipeline for our Login/Registration Website Application and deploy it seamlessly to AWS ECS environments for efficient and scalable execution.
+## Prerequisites & Jenkins Parameters
+
+### Jenkins Agent & AWS Setup
+- **Agent Label:** `jenkins-agent` with Docker, AWS CLI v2, and Python 3 + Boto3 installed.
+- **Plugins & Credentials:** `Pipeline: AWS Steps` (`withAWS`), `aws_account_id` (Secret text), and `aws-credentials-id` (IAM credentials with ECR + ECS permissions; in production, prefer an IAM Role attached to the Jenkins EC2 agent).
+- **IAM Execution Role:** An existing `ecsTaskExecutionRole` (or custom role via `ECS_EXECUTION_ROLE_NAME`) with `AmazonECSTaskExecutionRolePolicy` so Fargate tasks can pull images from ECR.
+
+### Pipeline Parameters ([`Jenkinsfile`](./Jenkinsfile))
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `CLEANUP_ECR` | `false` | Optional: delete existing ECR repo before recreating it. |
+| `AWS_DEFAULT_REGION` | `ap-south-1` | Target AWS region for ECR and ECS Fargate. |
+| `ECR_REPO` | `flask-login-app` | Amazon ECR repository name. |
+| `ECS_SUBNETS` | `""` | Comma-separated VPC subnet IDs (Deploy stage runs only when set). |
+| `ECS_SECURITY_GROUPS` | `""` | Comma-separated Security Group IDs allowing TCP `5000`. |
+| `ECS_EXECUTION_ROLE_NAME` | `ecsTaskExecutionRole` | IAM execution role name for Fargate tasks. |
+| `TRIVY_SEVERITY` | `CRITICAL,HIGH` | Vulnerability severities that fail the Trivy gate. |
+
+---
+
+## Pipeline Stages (`Jenkinsfile`)
+1. **Checkout & Unit Tests:** Runs `tests/test_jenkins_projects.py` covering `/register`, `/login`, password hashing, `/health`, and mocked Boto3 ECR/ECS helpers.
+2. **Optional ECR Cleanup (`fetch_and_delete_ecr.py`):** Deletes the ECR repo if `CLEANUP_ECR=true`.
+3. **Ensure ECR Repository (`create_ecr.py`):** Idempotently creates the ECR repository with `scanOnPush=True`.
+4. **Build & Trivy DevSecOps Gate (`aquasec/trivy:0.76.2`):** Builds the non-root container and fails on unfixed `CRITICAL` or `HIGH` CVEs before pushing.
+5. **Push to ECR & Deploy to ECS Fargate (`create_ecs_cluster.py`):** Pushes `:<BUILD_NUMBER>` and `:latest`, registers a new Fargate task definition (`256` CPU / `512` MiB), and creates or updates the ECS service (`forceNewDeployment=True`).
+
+> [!NOTE]
+> The container uses local SQLite (`/app/data/loginapp.db`) for zero-cost single-task portfolio testing. For multi-task production HA on ECS Fargate, replace SQLite with Amazon RDS or DynamoDB and attach an Application Load Balancer + CloudWatch `awslogs` driver.
+
+---
+
+## Run Locally & Cost-Safe AWS Cleanup
+
+### Local Container Test
+```bash
+docker build -t flask-login-app:local ./Project-2
+docker run -d --name auth-local -p 5000:5000 -e FLASK_SECRET_KEY="local-dev-secret" flask-login-app:local
+curl -fsS http://127.0.0.1:5000/health
+docker rm -f auth-local
+```
+
+### AWS Cleanup (Avoid Ongoing Fargate Charges)
+```bash
+# Scale down and delete the ECS service & cluster, then remove the ECR repository
+aws ecs update-service --region ap-south-1 --cluster flask-login-app-cluster --service flask-login-ecs-service --desired-count 0
+aws ecs delete-service --region ap-south-1 --cluster flask-login-app-cluster --service flask-login-ecs-service --force
+aws ecs delete-cluster --region ap-south-1 --cluster flask-login-app-cluster
+python Project-2/fetch_and_delete_ecr.py flask-login-app ap-south-1
+```
